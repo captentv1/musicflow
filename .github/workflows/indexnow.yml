@@ -1,0 +1,25 @@
+# Tells Bing, Yandex, Seznam, Naver (and DuckDuckGo, which uses Bing) that the website changed,
+# each time docs/ changes on main. IndexNow key = docs/5ed8cc59139578115ff94374d6aa380c.txt (public by design, not a secret).
+# Google does not use IndexNow: for Google, the sitemap is submitted once in Search Console.
+name: IndexNow
+
+on:
+  push:
+    branches: [main]
+    paths: ['docs/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait for GitHub Pages to publish
+        run: sleep 90
+      - name: Send the site's pages to IndexNow
+        run: |
+          curl -sS -o /dev/null -w "IndexNow: HTTP %{http_code}\n" -X POST https://api.indexnow.org/indexnow \
+            -H 'Content-Type: application/json; charset=utf-8' \
+            -d '{"host":"captentv1.github.io","key":"5ed8cc59139578115ff94374d6aa380c","keyLocation":"https://captentv1.github.io/musicflow/5ed8cc59139578115ff94374d6aa380c.txt","urlList":["https://captentv1.github.io/musicflow/"]}' || true
